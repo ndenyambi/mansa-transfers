@@ -167,8 +167,10 @@ export default function PublicPaymentPage({
               {submitSuccess ? (
                 <>
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-700">
-                    Payment successful! Thank you for your purchase. You can
-                    download your receipt by clicking on the button below.
+                    Payment successful! Thank you for your purchase. We've sent
+                    your invoice to your email address with your receipt
+                    attached to it. You can also download your receipt by
+                    clicking on the button below.
                   </div>
 
                   <Link

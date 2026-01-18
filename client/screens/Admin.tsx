@@ -3,6 +3,7 @@
 import { BarChart, PieChart } from "@/components";
 import { AdminScreenProps } from "@/types";
 import {
+  formatCmPhone,
   formatCurrencyXaf,
   formatDate,
   groupCountByMerchant,
@@ -89,7 +90,7 @@ export default function AdminScreen({ payments }: AdminScreenProps) {
                         {p.customer.email}
                       </p>
                       <p className="text-xs text-slate-600">
-                        {p.customer.phone}
+                        {formatCmPhone(p.customer.phone)}
                       </p>
                     </td>
 
@@ -113,7 +114,7 @@ export default function AdminScreen({ payments }: AdminScreenProps) {
                         {p.merchant.email}
                       </p>
                       <p className="text-xs text-slate-600">
-                        {p.merchant.phone}
+                        {formatCmPhone(p.merchant.phone)}
                       </p>
                     </td>
 
