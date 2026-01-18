@@ -2,13 +2,28 @@
 
 import { ACCESS_TOKEN_COOKIE, getCookieClient } from "@/utils";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 const NotFoundScreen = () => {
-  const token = getCookieClient(ACCESS_TOKEN_COOKIE);
+  const [hasToken, setHasToken] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      const token = getCookieClient(ACCESS_TOKEN_COOKIE);
+      setHasToken(!!token);
+      setHydrated(true);
+    }, 0);
+
+    return () => clearTimeout(id);
+  }, []);
+
+  const href = hydrated && hasToken ? "/dashboard" : "/login";
+  const label = hydrated && hasToken ? "dashboard" : "login";
 
   return (
     <div className="h-screen bg-linear-to-b from-slate-50 to-white">
-      <div className="mx-auto flex max-w-3xl flex-col justify-center h-full items-center px-4 py-16 text-center">
+      <div className="mx-auto flex h-full max-w-3xl flex-col items-center justify-center px-4 py-16 text-center">
         <div className="rounded-2xl border border-slate-200 bg-white px-6 py-10 shadow-sm">
           <p className="text-sm font-semibold text-slate-500">404</p>
           <h1 className="mt-2 text-2xl font-semibold text-slate-900">
@@ -19,10 +34,10 @@ const NotFoundScreen = () => {
           </p>
 
           <Link
-            href="/login"
-            className="inline-flex capitalize mt-8 items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-200"
+            href={href}
+            className="mt-8 inline-flex items-center justify-center rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-200"
           >
-            Go to {token ? "dashboard" : "login"}
+            Go to {label}
           </Link>
         </div>
 
