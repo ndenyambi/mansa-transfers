@@ -7,15 +7,26 @@ import { Button, TextInput } from "@/components";
 import Image from "next/image";
 import { useState } from "react";
 import {
+  formatCmPhone,
   formatCurrencyXaf,
-  merchant,
-  mockProduct,
+  getImage,
   normalizeCameroonPhone,
   PaymentForm,
   paymentSchema,
 } from "@/utils";
+import Link from "next/link";
+import { SingleProduct } from "@/types";
 
-export default function PublicPaymentPage() {
+export default function PublicPaymentPage({
+  id,
+  created_at,
+  description,
+  image,
+  price,
+  quantity,
+  title,
+  user,
+}: SingleProduct) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState(false);
@@ -37,7 +48,7 @@ export default function PublicPaymentPage() {
       const payload = {
         ...values,
         momo_number: normalizeCameroonPhone(values.momo_number),
-        product_id: mockProduct.id,
+        product_id: id,
       };
 
       console.log("Payment payload (ready for API):", payload);
@@ -62,8 +73,8 @@ export default function PublicPaymentPage() {
               <Image
                 width={2048}
                 height={2048}
-                src={mockProduct.imageUrl}
-                alt={mockProduct.title}
+                src={getImage(image)}
+                alt={title}
                 className="h-72 w-full object-cover"
                 loading="lazy"
               />
@@ -73,12 +84,10 @@ export default function PublicPaymentPage() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h1 className="text-lg font-semibold text-slate-900">
-                    {mockProduct.title}
+                    {title}
                   </h1>
-                  {mockProduct.description ? (
-                    <p className="mt-2 text-sm text-slate-600">
-                      {mockProduct.description}
-                    </p>
+                  {description ? (
+                    <p className="mt-2 text-sm text-slate-600">{description}</p>
                   ) : (
                     <p className="mt-2 text-sm text-slate-400 italic">
                       No description
@@ -87,7 +96,7 @@ export default function PublicPaymentPage() {
                 </div>
 
                 <div className="shrink-0 rounded-xl bg-slate-900 px-3 py-2 text-sm font-semibold text-white">
-                  {formatCurrencyXaf(mockProduct.price)}
+                  {formatCurrencyXaf(Number(price))}
                 </div>
               </div>
 
@@ -104,7 +113,7 @@ export default function PublicPaymentPage() {
                       aria-hidden="true"
                     />
                     <span className="font-medium text-slate-900">
-                      {merchant.full_name}
+                      {user.first_name} {user.last_name}
                     </span>
                   </div>
 
@@ -113,7 +122,7 @@ export default function PublicPaymentPage() {
                       className="h-4 w-4 text-slate-500"
                       aria-hidden="true"
                     />
-                    <span>{merchant.phone}</span>
+                    <span>{formatCmPhone(user.phone)}</span>
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -121,7 +130,7 @@ export default function PublicPaymentPage() {
                       className="h-4 w-4 text-slate-500"
                       aria-hidden="true"
                     />
-                    <span>{merchant.email}</span>
+                    <span>{user.email}</span>
                   </div>
                 </div>
               </div>
@@ -151,9 +160,18 @@ export default function PublicPaymentPage() {
               ) : null}
 
               {submitSuccess ? (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-700">
-                  Payment successful! Thank you for your purchase.
-                </div>
+                <>
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-700">
+                    Payment successful! Thank you for your purchase.
+                  </div>
+
+                  <Link
+                    href={`/pay/${id}/receipt`} // placeholder route
+                    className="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
+                  >
+                    Download receipt
+                  </Link>
+                </>
               ) : null}
 
               <TextInput
@@ -197,7 +215,7 @@ export default function PublicPaymentPage() {
                   disabled={isSubmitting}
                   loadingText="Processing..."
                 >
-                  Pay {formatCurrencyXaf(mockProduct.price)}
+                  Pay {formatCurrencyXaf(Number(price))}
                 </Button>
 
                 <p className="mt-3 text-center text-xs text-slate-500">

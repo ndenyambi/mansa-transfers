@@ -40,3 +40,9 @@ export function formatDate(iso: string) {
 export function getImage(path: string) {
   return ENV.BASE_URL + "/public/" + path;
 }
+
+export function formatCmPhone(value: string | number): string {
+  const digits = String(value).replace(/\D/g, "");
+  // expects 9 digits (e.g., 675874066)
+  return "+237 " + digits.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3");
+}

@@ -1,14 +1,32 @@
 import { ProductPaymentScreen } from "@/screens";
 import { Metadata } from "next";
+import type { PageProps } from "@/types";
+import { ENV, getSingleProduct } from "@/utils";
 
-export const metadata: Metadata = {
-  title: "Product Payment",
-  description: "Purchase a product of your choice",
-};
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { id, title, description } = await getSingleProduct(params);
+  const url = ENV.FRONTEND_URL + "/product/" + id;
+  const newDescription = description || `Purchase the product "${title}"`;
 
-const ProductPaymentPage = async () => {
-  await new Promise((r) => setTimeout(r, 2_500));
-  return <ProductPaymentScreen />;
+  return {
+    title,
+    description: newDescription,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description: newDescription,
+      url,
+      type: "article",
+    },
+    twitter: { title, description: newDescription },
+  };
+}
+
+const ProductPaymentPage = async ({ params }: PageProps) => {
+  const product = await getSingleProduct(params);
+  return <ProductPaymentScreen {...product} />;
 };
 
 export default ProductPaymentPage;

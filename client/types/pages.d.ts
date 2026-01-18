@@ -24,3 +24,10 @@ export interface CreateApiRes {
   message: string;
   product: Product;
 }
+
+export type Params = Promise<Record<string, string | undefined>>;
+
+export interface PageProps {
+  searchParams: Params;
+  params: Params;
+}
