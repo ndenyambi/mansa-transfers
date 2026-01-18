@@ -1,15 +1,15 @@
 "use client";
 
 import { BarChart, PieChart } from "@/components";
+import { AdminScreenProps } from "@/types";
 import {
   formatCurrencyXaf,
   formatDate,
   groupCountByMerchant,
   groupSumByProduct,
-  payments,
 } from "@/utils";
 
-export default function AdminScreen() {
+export default function AdminScreen({ payments }: AdminScreenProps) {
   const totalSales = payments.reduce(
     (sum, p) => sum + Number(p.product.price),
     0,

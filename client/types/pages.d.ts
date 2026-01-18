@@ -39,10 +39,14 @@ export interface PageProps {
 
 /** For admin dashboard */
 export type Person = { name: string; email: string; phone: string };
-export type PaymentRow = {
+export type Payment = {
   id: string;
   customer: Person;
   product: { title: string; price: string };
   merchant: Person;
-  created_at: string; // ISO
+  created_at: string;
 };
+
+export interface AdminScreenProps {
+  payments: Payment[];
+}

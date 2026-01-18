@@ -1,6 +1,6 @@
 "use client";
 
-import { ImageUploadProps } from "@/types";
+import type { ImageUploadProps } from "@/types";
 import { ImagePlus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useId, useMemo, useRef } from "react";

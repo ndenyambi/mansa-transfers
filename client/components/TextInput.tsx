@@ -1,4 +1,4 @@
-import { TextInputProps } from "@/types";
+import type { TextInputProps } from "@/types";
 import { useId, useMemo, useState } from "react";
 import type { FieldValues } from "react-hook-form";
 import { Eye, EyeOff } from "lucide-react";

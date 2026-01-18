@@ -1,6 +1,6 @@
 "use client";
 
-import { Product } from "@/types";
+import type { Product } from "@/types";
 import { ENV, formatCurrencyXaf, formatDate, getImage } from "@/utils";
 import { Check, Copy, Download, QrCode, X } from "lucide-react";
 import Image from "next/image";

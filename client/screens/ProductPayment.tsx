@@ -17,7 +17,7 @@ import {
   paymentSchema,
 } from "@/utils";
 import Link from "next/link";
-import { PaymentApiRes, SingleProduct } from "@/types";
+import type { PaymentApiRes, SingleProduct } from "@/types";
 
 export default function PublicPaymentPage({
   id,

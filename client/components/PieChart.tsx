@@ -2,7 +2,32 @@ import type { ChartProps } from "@/types";
 import { buildConicGradient, pieChartColors } from "@/utils";
 
 export default function PieChart({ title, data }: ChartProps) {
-  const total = data.reduce((s, x) => s + x.value, 0) || 1;
+  const total = data.reduce((s, x) => s + x.value, 0);
+
+  if (!data.length || total === 0) {
+    return (
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+          <span className="text-xs text-slate-500">0 payments</span>
+        </div>
+
+        <div className="flex items-center gap-6">
+          <div
+            className="h-28 w-28 shrink-0 rounded-full border border-slate-200 bg-slate-50"
+            aria-label="Pie chart (empty)"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-slate-700">No data yet</p>
+            <p className="mt-1 text-xs text-slate-500">
+              Payments will show here once they start coming in.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const gradient = buildConicGradient(data);
 
   return (

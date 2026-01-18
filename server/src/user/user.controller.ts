@@ -72,4 +72,9 @@ export class UserController {
   downloadReceipt(@Param('paymentId') paymentId: string, @Res() res: Response) {
     return this.service.downloadReceipt(paymentId, res);
   }
+
+  @Get('payments')
+  getPayments() {
+    return this.service.getPayments();
+  }
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { Params, Product, SingleProduct, User } from "@/types";
+import type { Params, Payment, Product, SingleProduct, User } from "@/types";
 import { api } from "@/utils";
 import { notFound } from "next/navigation";
 
@@ -20,4 +20,8 @@ export async function getSingleProduct(params: Params) {
   } catch (error) {
     return notFound();
   }
+}
+
+export async function getAdminData() {
+  return api.get<Payment[]>("/payments");
 }

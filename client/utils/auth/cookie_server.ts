@@ -1,4 +1,4 @@
-import { SetTokenOptions } from "@/types";
+import type { SetTokenOptions } from "@/types";
 
 export async function setCookieServer(
   name: string,

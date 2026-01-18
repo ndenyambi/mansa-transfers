@@ -1,4 +1,4 @@
-import { PaymentRow } from "@/types";
+import type { Payment } from "@/types";
 import { ENV, mobileCarriers } from "@/utils";
 
 export function normalizeCameroonPhone(input: string) {
@@ -48,7 +48,7 @@ export function formatCmPhone(value: string | number): string {
   return "+237 " + digits.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3");
 }
 
-export function groupSumByProduct(rows: PaymentRow[]) {
+export function groupSumByProduct(rows: Payment[]) {
   const map = new Map<string, number>();
   for (const r of rows) {
     map.set(
@@ -61,7 +61,7 @@ export function groupSumByProduct(rows: PaymentRow[]) {
     .sort((a, b) => b.value - a.value);
 }
 
-export function groupCountByMerchant(rows: PaymentRow[]) {
+export function groupCountByMerchant(rows: Payment[]) {
   const map = new Map<string, number>();
   for (const r of rows) {
     map.set(r.merchant.name, (map.get(r.merchant.name) ?? 0) + 1);

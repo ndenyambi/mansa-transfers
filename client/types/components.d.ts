@@ -1,6 +1,6 @@
 import { Dispatch, SetStateAction } from "react";
 import type { FieldValues, Path, UseFormRegister } from "react-hook-form";
-import { Product } from "@/types";
+import type { Product } from "@/types";
 
 export type ButtonVariant = "primary" | "secondary";
 

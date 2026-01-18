@@ -263,4 +263,54 @@ export class UserService {
     // Stream PDF to response
     stream.pipe(res);
   }
+
+  async getPayments() {
+    const payments = await this.prisma.payment.findMany({
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        created_at: true,
+        product: {
+          select: {
+            title: true,
+            price: true,
+            user: {
+              select: {
+                first_name: true,
+                last_name: true,
+                email: true,
+                phone: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return payments.map((p) => {
+      const product = p.product;
+      const user = product.user;
+
+      return {
+        id: p.id,
+        created_at: p.created_at,
+        customer: {
+          name: p.name,
+          email: p.email,
+          phone: p.phone,
+        },
+        product: {
+          title: product.title,
+          price: product.price,
+        },
+        merchant: {
+          name: `${user.first_name} ${user.last_name}`,
+          email: user.email,
+          phone: user.phone,
+        },
+      };
+    });
+  }
 }

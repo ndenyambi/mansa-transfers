@@ -1,6 +1,6 @@
 "use client";
 
-import { ModalProps } from "@/types";
+import type { ModalProps } from "@/types";
 import { X } from "lucide-react";
 import { useEffect } from "react";
 

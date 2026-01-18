@@ -1,4 +1,5 @@
 import { AdminScreen } from "@/screens";
+import { getAdminData } from "@/utils";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -7,8 +8,8 @@ export const metadata: Metadata = {
 };
 
 const AdminPage = async () => {
-  await new Promise((r) => setTimeout(r, 2500));
-  return <AdminScreen />;
+  const payments = await getAdminData();
+  return <AdminScreen payments={payments} />;
 };
 
 export default AdminPage;

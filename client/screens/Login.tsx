@@ -13,7 +13,7 @@ import {
   setToken,
 } from "@/utils";
 import Link from "next/link";
-import { AuthApiRes } from "@/types";
+import type { AuthApiRes } from "@/types";
 import toast from "react-hot-toast";
 
 export default function LoginScreen() {

@@ -2,7 +2,7 @@
 
 import { Plus, Package, LogOut } from "lucide-react";
 import { Button, CreateProductModal, ProductCard } from "@/components";
-import { DashboardPageProps, Product } from "@/types";
+import type { DashboardPageProps, Product } from "@/types";
 import { clearToken, SIGNIN_ROUTE } from "@/utils";
 import { useState } from "react";
 import { useRouter } from "next/navigation";

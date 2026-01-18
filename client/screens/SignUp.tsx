@@ -13,7 +13,7 @@ import {
 } from "@/utils";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { AuthApiRes, type AuthUniqueField } from "@/types";
+import type { AuthApiRes, AuthUniqueField } from "@/types";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 
