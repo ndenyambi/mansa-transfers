@@ -43,7 +43,12 @@ export class UserService {
   ) {
     // Ensure uniqueness of product title
     const product = await this.prisma.product.findUnique({
-      where: { title: dto.title },
+      where: {
+        user_id_title: {
+          title: dto.title,
+          user_id: userId,
+        },
+      },
     });
 
     if (product) {
@@ -266,6 +271,7 @@ export class UserService {
 
   async getPayments() {
     const payments = await this.prisma.payment.findMany({
+      orderBy: { created_at: 'desc' },
       select: {
         id: true,
         name: true,
