@@ -7,6 +7,8 @@ import { Button, TextInput } from "@/components";
 import Image from "next/image";
 import { useState } from "react";
 import {
+  api,
+  ENV,
   formatCmPhone,
   formatCurrencyXaf,
   getImage,
@@ -15,25 +17,25 @@ import {
   paymentSchema,
 } from "@/utils";
 import Link from "next/link";
-import { SingleProduct } from "@/types";
+import { PaymentApiRes, SingleProduct } from "@/types";
 
 export default function PublicPaymentPage({
   id,
-  created_at,
   description,
   image,
   price,
-  quantity,
   title,
   user,
 }: SingleProduct) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [reference, setReference] = useState("");
 
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(paymentSchema),
@@ -45,18 +47,21 @@ export default function PublicPaymentPage({
     setIsSubmitting(true);
 
     try {
-      const payload = {
-        ...values,
-        momo_number: normalizeCameroonPhone(values.momo_number),
-        product_id: id,
-      };
+      const { email, full_name, momo_number } = values;
+      const res = await api.put<PaymentApiRes>(`/products/${id}/purchase`, {
+        email,
+        name: full_name,
+        phone: normalizeCameroonPhone(momo_number),
+      });
 
-      console.log("Payment payload (ready for API):", payload);
-
-      // Static success state
+      reset();
+      setReference(res.reference);
       setSubmitSuccess(true);
-    } catch {
-      setSubmitError("Payment initialization failed. Please try again.");
+    } catch (error) {
+      const errMessage =
+        (error as Error)?.message || "Payment failed. Please try again.";
+
+      setSubmitError(errMessage);
     } finally {
       setIsSubmitting(false);
     }
@@ -162,11 +167,12 @@ export default function PublicPaymentPage({
               {submitSuccess ? (
                 <>
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-700">
-                    Payment successful! Thank you for your purchase.
+                    Payment successful! Thank you for your purchase. You can
+                    download your receipt by clicking on the button below.
                   </div>
 
                   <Link
-                    href={`/pay/${id}/receipt`} // placeholder route
+                    href={`${ENV.BASE_URL}/receipts/${reference}`}
                     className="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
                   >
                     Download receipt

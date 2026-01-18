@@ -139,7 +139,7 @@ export class UserService {
       subject: `Your receipt - ${reference}`,
     });
 
-    return { message: 'Payment successful' };
+    return { message: 'Payment successful', reference };
   }
 
   private async authenticate() {

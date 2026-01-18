@@ -9,20 +9,25 @@ export type SetTokenOptions = {
 };
 
 export type AuthUniqueField = "email" | "phone";
-
-export interface AuthApiRes {
+export interface BaseApiRes {
   message: string;
+}
+
+export interface AuthApiRes extends BaseApiRes {
   token: string;
+}
+
+export interface PaymentApiRes extends BaseApiRes {
+  reference: string;
+}
+
+export interface CreateApiRes extends BaseApiRes {
+  product: Product;
 }
 
 export interface DashboardPageProps {
   user: User;
   products: Product[];
-}
-
-export interface CreateApiRes {
-  message: string;
-  product: Product;
 }
 
 export type Params = Promise<Record<string, string | undefined>>;
