@@ -5,8 +5,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { Button, TextInput } from "@/components";
 import { useState } from "react";
-import { LoginForm, loginSchema } from "@/utils";
+import {
+  api,
+  DEFAULT_AUTHED_REDIRECT,
+  LoginForm,
+  loginSchema,
+  setToken,
+} from "@/utils";
 import Link from "next/link";
+import { AuthApiRes } from "@/types";
+import toast from "react-hot-toast";
 
 export default function LoginScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -14,22 +22,32 @@ export default function LoginScreen() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
   });
 
-  const onSubmit = async (values: LoginForm) => {
+  const getNextParam = () => {
+    return window.location.href.split("next=").pop();
+  };
+
+  const onSubmit = async (data: LoginForm) => {
     setIsSubmitting(true);
 
     try {
-      await new Promise((r) => setTimeout(r, 5000));
+      const res = await api.post<AuthApiRes>("/auth/login", data);
+      toast.success(res.message);
+      await setToken(res.token);
 
-      console.log("Login payload:", values);
+      const next = getNextParam();
+      window.location.href = next || DEFAULT_AUTHED_REDIRECT;
     } catch (error) {
-      console.log(error);
-    } finally {
       setIsSubmitting(false);
+      setError("email", {
+        type: "server",
+        message: (error as Error)?.message,
+      });
     }
   };
 
