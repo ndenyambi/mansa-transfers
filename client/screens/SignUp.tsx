@@ -1,24 +1,36 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TextInput, Button } from "@/components";
-import { normalizeCameroonPhone, SignUpForm, signUpSchema } from "@/utils";
-import { useState } from "react";
+import { api, normalizeCameroonPhone, SignUpForm, signUpSchema } from "@/utils";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import type { AuthUniqueField } from "@/types";
 
 export default function SignUpScreen() {
+  const uniqueFields: AuthUniqueField[] = ["email", "phone"];
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
     register,
     handleSubmit,
+    setError,
+    clearErrors,
+    control,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(signUpSchema),
   });
 
+  const formValues = useWatch({ control });
+  const emailValue = formValues?.email;
+  const phoneValue = formValues?.phone;
+
   const onSubmit = async (values: SignUpForm) => {
+    // Make sure form only submits when email and phone are new
+    if (uniqueFields.some((field) => hasUniqueError(field))) return;
+
     setIsSubmitting(true);
     try {
       const payload = {
@@ -33,6 +45,68 @@ export default function SignUpScreen() {
       setIsSubmitting(false);
     }
   };
+
+  const hasUniqueError = useCallback(
+    (field: AuthUniqueField) => errors[field]?.type === "taken",
+    [errors],
+  );
+
+  const validateFieldAgainstSchema = useCallback(
+    (field: AuthUniqueField, value: string): boolean => {
+      try {
+        if (field === "email") {
+          signUpSchema.shape.email.parse(value);
+          return true;
+        }
+        if (field === "phone") {
+          signUpSchema.shape.phone.parse(value);
+          return true;
+        }
+      } catch {
+        return false;
+      }
+      return false;
+    },
+    [],
+  );
+
+  const checkFieldUniqueness = useCallback(
+    async (field: AuthUniqueField, value: string) => {
+      if (!value || !validateFieldAgainstSchema(field, value)) return;
+
+      try {
+        await api.post("/auth/unique/check", { [field]: value });
+        if (hasUniqueError(field)) clearErrors(field);
+      } catch (error) {
+        setError(field, {
+          type: "taken",
+          message: (error as Error)?.message as string,
+        });
+      }
+    },
+    [validateFieldAgainstSchema, setError, clearErrors, hasUniqueError],
+  );
+
+  // Debounced uniqueness checks
+  useEffect(() => {
+    if (!emailValue || !validateFieldAgainstSchema("email", emailValue)) return;
+
+    const timeoutId = setTimeout(() => {
+      checkFieldUniqueness("email", emailValue);
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+  }, [emailValue, validateFieldAgainstSchema, checkFieldUniqueness]);
+
+  useEffect(() => {
+    if (!phoneValue || !validateFieldAgainstSchema("phone", phoneValue)) return;
+
+    const timeoutId = setTimeout(() => {
+      checkFieldUniqueness("phone", normalizeCameroonPhone(phoneValue));
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+  }, [phoneValue, validateFieldAgainstSchema, checkFieldUniqueness]);
 
   return (
     <div className="min-h-screen bg-linear-to-b from-slate-50 to-white">

@@ -15,3 +15,5 @@ export type SetTokenOptions = {
   secure?: boolean;
   domain?: string;
 };
+
+export type AuthUniqueField = "email" | "phone";
