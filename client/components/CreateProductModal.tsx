@@ -1,11 +1,12 @@
 "use client";
 
 import { Button, ImageUpload, Modal, TextInput } from "@/components";
-import { CreateProductModalProps, Product } from "@/types";
-import { CreateProductForm, createProductSchema } from "@/utils";
+import { CreateApiRes, CreateProductModalProps, Product } from "@/types";
+import { api, CreateProductForm, createProductSchema } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 
 const CreateProductModal = ({
   isModalOpen,
@@ -29,26 +30,25 @@ const CreateProductModal = ({
     reset();
   };
 
-  const onSubmit = async (values: CreateProductForm) => {
+  const onSubmit = async (data: CreateProductForm) => {
     setIsSubmitting(true);
+
     try {
-      // ✅ Ready for your API call later
-      console.log("Create product payload (ready for API):", values);
+      // Prepare form data for submission
+      const formData = new FormData();
+      Object.entries(data).map(([key, value]) => {
+        if (value) formData.append(key, value as string | Blob);
+      });
 
-      const localImageUrl = URL.createObjectURL(values.image);
+      const res = await api.post<CreateApiRes>("/product/create", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
 
-      const newProduct: Product = {
-        id: `p_${Date.now()}`,
-        title: values.title,
-        imageUrl: localImageUrl,
-        description: values.description ?? null,
-        price: values.price,
-        quantity: typeof values.quantity === "number" ? values.quantity : null,
-        created_at: new Date().toISOString(),
-      };
-
-      setProducts((prev) => [newProduct, ...prev]);
+      toast.success(res.message);
+      setProducts((prev) => [res.product, ...prev]);
       handleCloseModal();
+    } catch (error) {
+      toast.error((error as Error)?.message);
     } finally {
       setIsSubmitting(false);
     }

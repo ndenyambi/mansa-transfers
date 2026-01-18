@@ -25,6 +25,7 @@ export class CreateProductDto {
   price: number;
 
   @IsPositive()
+  @Transform(({ value }) => Number(value))
   @IsOptional()
   quantity: number;
 }

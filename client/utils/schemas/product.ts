@@ -24,6 +24,7 @@ export const createProductSchema = z.object({
     (v) => (v === "" || v === null || v === undefined ? undefined : Number(v)),
     z
       .number({ error: "Price is required." })
+      .min(100, "Price must be at least 100 XAF")
       .finite("Invalid price.")
       .positive("Price must be greater than 0."),
   ),

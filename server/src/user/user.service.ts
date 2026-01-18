@@ -53,7 +53,7 @@ export class UserService {
     }
 
     const imagePath = this.storeImage(image);
-    await this.prisma.product.create({
+    const { user_id, ...newProduct } = await this.prisma.product.create({
       data: {
         ...dto,
         image: imagePath,
@@ -61,7 +61,10 @@ export class UserService {
       },
     });
 
-    return { message: 'Product created' };
+    return {
+      message: 'Product created',
+      product: newProduct,
+    };
   }
 
   private storeImage(image: Express.Multer.File, folder = 'products') {
@@ -85,6 +88,7 @@ export class UserService {
     return this.prisma.product.findMany({
       where: { user_id },
       omit: { user_id: true },
+      orderBy: { created_at: 'desc' },
     });
   }
 

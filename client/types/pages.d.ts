@@ -19,3 +19,8 @@ export interface DashboardPageProps {
   user: User;
   products: Product[];
 }
+
+export interface CreateApiRes {
+  message: string;
+  product: Product;
+}
