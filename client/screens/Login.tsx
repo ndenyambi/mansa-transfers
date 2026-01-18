@@ -15,8 +15,10 @@ import {
 import Link from "next/link";
 import type { AuthApiRes } from "@/types";
 import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 export default function LoginScreen() {
+  const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
@@ -41,7 +43,7 @@ export default function LoginScreen() {
       await setToken(res.token);
 
       const next = getNextParam();
-      window.location.href = next || DEFAULT_AUTHED_REDIRECT;
+      router.push(next || DEFAULT_AUTHED_REDIRECT);
     } catch (error) {
       setIsSubmitting(false);
       setError("email", {

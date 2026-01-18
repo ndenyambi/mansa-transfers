@@ -15,7 +15,7 @@ export async function getSingleProduct(params: Params) {
 
     if (!product) return notFound();
     return product;
-  } catch (error) {
+  } catch {
     return notFound();
   }
 }

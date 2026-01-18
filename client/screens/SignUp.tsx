@@ -11,7 +11,7 @@ import {
   SignUpForm,
   signUpSchema,
 } from "@/utils";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { AuthApiRes, AuthUniqueField } from "@/types";
 import toast from "react-hot-toast";
@@ -34,36 +34,18 @@ export default function SignUpScreen() {
     resolver: zodResolver(signUpSchema),
   });
 
+  const errorsRef = useRef(errors);
+
+  useEffect(() => {
+    errorsRef.current = errors;
+  }, [errors]);
+
   const formValues = useWatch({ control });
   const emailValue = formValues?.email;
   const phoneValue = formValues?.phone;
 
-  const onSubmit = async (values: SignUpForm) => {
-    // Make sure form only submits when email and phone are new
-    if (uniqueFields.some((field) => hasUniqueError(field))) return;
-
-    // Everything is okay. Begin form submission
-    setIsSubmitting(true);
-    try {
-      const res = await api.post<AuthApiRes>("/auth/signup", {
-        ...values,
-        phone: normalizeCameroonPhone(values.phone),
-      });
-
-      reset();
-      toast.success(res.message);
-      await setToken(res.token);
-      router.push(DEFAULT_AUTHED_REDIRECT);
-    } catch (error) {
-      toast.error((error as Error)?.message);
-      setIsSubmitting(false);
-    }
-  };
-
-  const hasUniqueError = useCallback(
-    (field: AuthUniqueField) => errors[field]?.type === "taken",
-    [errors],
-  );
+  const hasUniqueError = (field: AuthUniqueField) =>
+    errorsRef.current?.[field]?.type === "taken";
 
   const validateFieldAgainstSchema = useCallback(
     (field: AuthUniqueField, value: string): boolean => {
@@ -84,24 +66,46 @@ export default function SignUpScreen() {
     [],
   );
 
-  const checkFieldUniqueness = useCallback(
-    async (field: AuthUniqueField, value: string) => {
-      if (!value || !validateFieldAgainstSchema(field, value)) return;
+  const checkFieldUniqueness = async (
+    field: AuthUniqueField,
+    value: string,
+  ) => {
+    if (!value || !validateFieldAgainstSchema(field, value)) return;
 
-      try {
-        await api.post("/auth/unique/check", { [field]: value });
-        if (hasUniqueError(field)) clearErrors(field);
-      } catch (error) {
-        setError(field, {
-          type: "taken",
-          message: (error as Error)?.message as string,
-        });
-      }
-    },
-    [validateFieldAgainstSchema, setError, clearErrors, hasUniqueError],
-  );
+    try {
+      await api.post("/auth/unique/check", { [field]: value });
+      if (hasUniqueError(field)) clearErrors(field);
+    } catch (error) {
+      setError(field, {
+        type: "taken",
+        message: (error as Error)?.message as string,
+      });
+    }
+  };
 
-  // Debounced uniqueness checks
+  const onSubmit = async (values: SignUpForm) => {
+    // Make sure form only submits when email and phone are new
+    if (uniqueFields.some((field) => hasUniqueError(field))) return;
+
+    setIsSubmitting(true);
+    try {
+      const res = await api.post<AuthApiRes>("/auth/signup", {
+        ...values,
+        phone: normalizeCameroonPhone(values.phone),
+      });
+
+      reset();
+      toast.success(res.message);
+      await setToken(res.token);
+      router.push(DEFAULT_AUTHED_REDIRECT);
+    } catch (error) {
+      toast.error((error as Error)?.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Debounced uniqueness checks (email)
   useEffect(() => {
     if (!emailValue || !validateFieldAgainstSchema("email", emailValue)) return;
 
@@ -110,8 +114,10 @@ export default function SignUpScreen() {
     }, 500);
 
     return () => clearTimeout(timeoutId);
-  }, [emailValue, validateFieldAgainstSchema, checkFieldUniqueness]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [emailValue, validateFieldAgainstSchema]);
 
+  // Debounced uniqueness checks (phone)
   useEffect(() => {
     if (!phoneValue || !validateFieldAgainstSchema("phone", phoneValue)) return;
 
@@ -120,12 +126,12 @@ export default function SignUpScreen() {
     }, 500);
 
     return () => clearTimeout(timeoutId);
-  }, [phoneValue, validateFieldAgainstSchema, checkFieldUniqueness]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phoneValue, validateFieldAgainstSchema]);
 
   return (
     <div className="min-h-screen bg-linear-to-b from-slate-50 to-white">
       <div className="mx-auto flex min-h-screen max-w-6xl items-center justify-center px-4 py-10">
-        {/* Wider card on desktop to use horizontal space */}
         <div className="w-full max-w-2xl">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
             <div className="mb-6 text-center">
@@ -178,7 +184,6 @@ export default function SignUpScreen() {
                   helperText="Examples: 6xxxxxxxx, +2376xxxxxxxx"
                 />
 
-                {/* Password spans full width (still compact) */}
                 <div className="lg:col-span-2">
                   <TextInput
                     label="Password"
@@ -191,13 +196,12 @@ export default function SignUpScreen() {
                   />
                 </div>
 
-                {/* Button full width */}
                 <div className="lg:col-span-2 pt-1">
                   <Button
                     type="submit"
                     className="w-full"
                     isLoading={isSubmitting}
-                    disabled={isSubmitting} // only disable while submitting
+                    disabled={isSubmitting}
                     loadingText="Creating account..."
                   >
                     Create account

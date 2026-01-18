@@ -73,7 +73,7 @@ export default function PublicPaymentPage({
           {/* Left: Product + Merchant */}
           <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="border-b border-slate-100 bg-slate-50">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {}
               <ImageWithSkeleton
                 width={2048}
                 height={2048}
@@ -166,8 +166,8 @@ export default function PublicPaymentPage({
               {submitSuccess ? (
                 <>
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-700">
-                    Payment successful! Thank you for your purchase. We've sent
-                    your invoice to your email address with your receipt
+                    Payment successful! Thank you for your purchase. We have
+                    sent your invoice to your email address with your receipt
                     attached to it. You can also download your receipt by
                     clicking on the button below.
                   </div>

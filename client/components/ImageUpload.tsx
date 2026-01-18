@@ -74,7 +74,7 @@ export default function ImageUpload({
         {previewUrl ? (
           <div className="flex items-start gap-4">
             <div className="relative h-24 w-24 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              { }
               <ImageWithSkeleton
                 width={2048}
                 height={2048}
