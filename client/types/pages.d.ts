@@ -1,12 +1,4 @@
-export type Product = {
-  id: string;
-  title: string;
-  imageUrl: string;
-  description?: string | null;
-  price: number;
-  quantity?: number | null;
-  created_at: string;
-};
+import type { Product, User } from "@/types";
 
 export type SetTokenOptions = {
   maxAgeSeconds?: number; // default: 30 days
@@ -21,4 +13,9 @@ export type AuthUniqueField = "email" | "phone";
 export interface AuthApiRes {
   message: string;
   token: string;
+}
+
+export interface DashboardPageProps {
+  user: User;
+  products: Product[];
 }

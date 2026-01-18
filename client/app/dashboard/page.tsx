@@ -1,4 +1,5 @@
 import { DashboardScreen } from "@/screens";
+import { getDashboardData } from "@/utils";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -7,8 +8,8 @@ export const metadata: Metadata = {
 };
 
 const DashboardPage = async () => {
-  await new Promise((r) => setTimeout(r, 2_000));
-  return <DashboardScreen />;
+  const data = await getDashboardData();
+  return <DashboardScreen {...data} />;
 };
 
 export default DashboardPage;

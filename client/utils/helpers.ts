@@ -1,4 +1,4 @@
-import { mobileCarriers } from "@/utils";
+import { ENV, mobileCarriers } from "@/utils";
 
 export function normalizeCameroonPhone(input: string) {
   const digits = input.replace(/\D/g, "");
@@ -35,4 +35,8 @@ export function formatDate(iso: string) {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+export function getImage(path: string) {
+  return ENV.BASE_URL + "/public/" + path;
 }

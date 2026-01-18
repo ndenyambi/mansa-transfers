@@ -1,7 +1,7 @@
 "use client";
 
 import { Product } from "@/types";
-import { formatCurrencyXaf, formatDate } from "@/utils";
+import { ENV, formatCurrencyXaf, formatDate, getImage } from "@/utils";
 import { Check, Copy, Download, QrCode, X } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
@@ -10,13 +10,13 @@ import QRCode from "qrcode";
 const ProductCard = ({
   created_at,
   id,
-  imageUrl,
   price,
   title,
   description,
   quantity,
+  image,
 }: Product) => {
-  const shareLink = useMemo(() => `https://example.com/pay/${id}`, [id]);
+  const shareLink = useMemo(() => `${ENV.FRONTEND_URL}/product/${id}`, [id]);
 
   // QR modal state
   const [isQrOpen, setIsQrOpen] = useState(false);
@@ -124,7 +124,7 @@ const ProductCard = ({
 
     ctx.fillStyle = "#334155";
     ctx.font = "600 14px system-ui, -apple-system, Segoe UI, Roboto, Arial";
-    ctx.fillText(formatCurrencyXaf(price), P, P + 44);
+    ctx.fillText(formatCurrencyXaf(Number(price)), P, P + 44);
 
     // QR centered
     const qrX = Math.round((W - QR) / 2);
@@ -163,7 +163,7 @@ const ProductCard = ({
         <Image
           width={2048}
           height={2048}
-          src={imageUrl}
+          src={getImage(image)}
           alt={title}
           className="h-44 w-full object-cover"
           loading="lazy"
@@ -180,7 +180,7 @@ const ProductCard = ({
           </div>
 
           <p className="shrink-0 text-sm font-semibold text-slate-900">
-            {formatCurrencyXaf(price)}
+            {formatCurrencyXaf(Number(price))}
           </p>
         </div>
 
@@ -254,7 +254,7 @@ const ProductCard = ({
                         {title}
                       </p>
                       <p className="mt-1 text-xs text-slate-500">
-                        {formatCurrencyXaf(price)}
+                        {formatCurrencyXaf(Number(price))}
                       </p>
                     </div>
                     <div className="h-10 w-10 rounded-xl bg-slate-900" />

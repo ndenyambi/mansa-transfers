@@ -2,12 +2,15 @@
 
 import { Plus, Package, LogOut } from "lucide-react";
 import { Button, CreateProductModal, ProductCard } from "@/components";
-import { Product } from "@/types";
-import { clearToken, initialProducts, mockUser, SIGNIN_ROUTE } from "@/utils";
+import { DashboardPageProps, Product } from "@/types";
+import { clearToken, SIGNIN_ROUTE } from "@/utils";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function DashboardPage() {
+export default function DashboardPage({
+  products: initialProducts,
+  user,
+}: DashboardPageProps) {
   const router = useRouter();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [products, setProducts] = useState<Product[]>(initialProducts);
@@ -40,9 +43,9 @@ export default function DashboardPage() {
             <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
               <p className="text-sm text-slate-700">
                 <span className="font-semibold text-slate-900">
-                  {`${mockUser.first_name} ${mockUser.last_name}`}
+                  {`${user.first_name} ${user.last_name}`}
                 </span>{" "}
-                • {mockUser.email}
+                • {user.email}
               </p>
             </div>
 
