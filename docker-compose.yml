@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mansa_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mansa_user
+      POSTGRES_PASSWORD: mansa123
+      POSTGRES_DB: mansa-transfers
+    ports:
+      - "5432:5432"
+    volumes:
+      - mansa_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mansa_user -d mansa-transfers"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  mansa_pg_data:
