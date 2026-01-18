@@ -3,10 +3,12 @@
 import { Plus, Package, LogOut } from "lucide-react";
 import { Button, CreateProductModal, ProductCard } from "@/components";
 import { Product } from "@/types";
-import { initialProducts, mockUser } from "@/utils";
+import { clearToken, initialProducts, mockUser, SIGNIN_ROUTE } from "@/utils";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function DashboardPage() {
+  const router = useRouter();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [products, setProducts] = useState<Product[]>(initialProducts);
 
@@ -17,9 +19,8 @@ export default function DashboardPage() {
   };
 
   const onLogout = () => {
-    // Static behavior only
-    console.log("Logout clicked");
-    // optionally: window.location.href = "/login";
+    clearToken();
+    router.push(SIGNIN_ROUTE);
   };
 
   return (
