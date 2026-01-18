@@ -7,3 +7,11 @@ export type Product = {
   quantity?: number | null;
   created_at: string;
 };
+
+export type SetTokenOptions = {
+  maxAgeSeconds?: number; // default: 30 days
+  path?: string;
+  sameSite?: "lax" | "strict" | "none";
+  secure?: boolean;
+  domain?: string;
+};
