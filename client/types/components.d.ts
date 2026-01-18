@@ -1,4 +1,6 @@
+import { Dispatch, SetStateAction } from "react";
 import type { FieldValues, Path, UseFormRegister } from "react-hook-form";
+import { Product } from "@/types";
 
 export type ButtonVariant = "primary" | "secondary";
 
@@ -36,3 +38,9 @@ export type ModalProps = {
   onClose: () => void;
   children: React.ReactNode;
 };
+
+export interface CreateProductModalProps {
+  isModalOpen: boolean;
+  closeModal: () => void;
+  setProducts: Dispatch<SetStateAction<Product[]>>;
+}
