@@ -4,10 +4,13 @@ import axios, {
   AxiosRequestConfig,
   AxiosProgressEvent,
 } from "axios";
-import { ENV, getToken } from "@/utils";
+import { ENV, getToken, isServer } from "@/utils";
+
+// Determine base URL value based on environment
+const baseURL = isServer() ? ENV.SERVER_BASE_URL : ENV.CLIENT_BASE_URL;
 
 const ax: AxiosInstance = axios.create({
-  baseURL: ENV.BASE_URL as string,
+  baseURL,
   headers: {
     Accept: "application/json",
   },

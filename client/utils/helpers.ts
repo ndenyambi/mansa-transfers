@@ -39,7 +39,7 @@ export function formatDate(iso: string) {
 }
 
 export function getImage(path: string) {
-  return ENV.BASE_URL + "/public/" + path;
+  return ENV.CLIENT_BASE_URL + "/public/" + path;
 }
 
 export function formatCmPhone(value: string | number): string {

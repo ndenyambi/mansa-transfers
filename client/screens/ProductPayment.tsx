@@ -173,7 +173,7 @@ export default function PublicPaymentPage({
                   </div>
 
                   <Link
-                    href={`${ENV.BASE_URL}/receipts/${reference}`}
+                    href={`${ENV.CLIENT_BASE_URL}/receipts/${reference}`}
                     className="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
                   >
                     Download receipt
