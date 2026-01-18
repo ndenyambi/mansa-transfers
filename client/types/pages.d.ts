@@ -36,3 +36,13 @@ export interface PageProps {
   searchParams: Params;
   params: Params;
 }
+
+/** For admin dashboard */
+export type Person = { name: string; email: string; phone: string };
+export type PaymentRow = {
+  id: string;
+  customer: Person;
+  product: { title: string; price: string };
+  merchant: Person;
+  created_at: string; // ISO
+};

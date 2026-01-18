@@ -44,3 +44,8 @@ export interface CreateProductModalProps {
   closeModal: () => void;
   setProducts: Dispatch<SetStateAction<Product[]>>;
 }
+
+export interface ChartProps {
+  title: string;
+  data: { label: string; value: number }[];
+}
