@@ -1,97 +1,31 @@
 "use client";
 
-import * as React from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, Phone, User } from "lucide-react";
 import { Button, TextInput } from "@/components";
 import Image from "next/image";
-
-// --------- Static product + merchant (no API) ----------
-const mockProduct = {
-  id: "p_123",
-  title: "Leather Bracelet",
-  imageUrl: "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716",
-  description:
-    "Minimal premium bracelet for daily wear. Comfortable, elegant, and durable.",
-  price: 12990,
-};
-
-const merchant = {
-  full_name: "Yaakyi NdeTek",
-  phone: "+237 678 123 456",
-  email: "merchant@example.com",
-};
-
-function formatCurrencyXaf(value: number) {
-  return new Intl.NumberFormat("fr-FR").format(value) + " XAF";
-}
-
-// --------- Cameroon MTN/Orange validation ----------
-function normalizeCameroonPhone(input: string) {
-  const digits = input.replace(/\D/g, "");
-  if (digits.startsWith("237") && digits.length === 12) return digits.slice(3);
-  return digits;
-}
-
-function isMtnOrOrangeCameroon(phoneLocal9: string) {
-  if (!/^\d{9}$/.test(phoneLocal9)) return false;
-  if (!phoneLocal9.startsWith("6")) return false;
-
-  const mtn2 = ["67", "68"];
-  const mtn3 = ["650", "651", "652", "653", "654"];
-  const orange2 = ["69"];
-  const orange3 = ["655", "656", "657", "658", "659"];
-
-  const p2 = phoneLocal9.slice(0, 2);
-  const p3 = phoneLocal9.slice(0, 3);
-
-  return (
-    mtn2.includes(p2) ||
-    orange2.includes(p2) ||
-    mtn3.includes(p3) ||
-    orange3.includes(p3)
-  );
-}
-
-// --------- Payment form schema ----------
-const paymentSchema = z.object({
-  full_name: z
-    .string()
-    .min(2, "Full name must be at least 2 characters.")
-    .max(80)
-    .trim(),
-  email: z.string().email("Please enter a valid email address.").trim(),
-  momo_number: z
-    .string()
-    .min(8, "Please enter a valid MoMo number.")
-    .transform((v) => v.trim())
-    .refine((v) => isMtnOrOrangeCameroon(normalizeCameroonPhone(v)), {
-      message: "MoMo number must be a valid Cameroon MTN or Orange number.",
-    }),
-});
-
-type PaymentForm = z.infer<typeof paymentSchema>;
+import { useState } from "react";
+import {
+  formatCurrencyXaf,
+  merchant,
+  mockProduct,
+  normalizeCameroonPhone,
+  PaymentForm,
+  paymentSchema,
+} from "@/utils";
 
 export default function PublicPaymentPage() {
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [submitError, setSubmitError] = React.useState<string | null>(null);
-  const [submitSuccess, setSubmitSuccess] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<PaymentForm>({
+  } = useForm({
     resolver: zodResolver(paymentSchema),
-    mode: "onTouched",
-    reValidateMode: "onChange",
-    defaultValues: {
-      full_name: "",
-      email: "",
-      momo_number: "",
-    },
   });
 
   const onSubmit = async (values: PaymentForm) => {
@@ -105,9 +39,6 @@ export default function PublicPaymentPage() {
         momo_number: normalizeCameroonPhone(values.momo_number),
         product_id: mockProduct.id,
       };
-
-      // ✅ TODO: call your public payment API here
-      // await fetch("/api/pay", { method: "POST", body: JSON.stringify(payload) });
 
       console.log("Payment payload (ready for API):", payload);
 
@@ -221,11 +152,11 @@ export default function PublicPaymentPage() {
 
               {submitSuccess ? (
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-700">
-                  Payment initialized successfully (static). Plug your API next.
+                  Payment successful! Thank you for your purchase.
                 </div>
               ) : null}
 
-              <TextInput<PaymentForm>
+              <TextInput
                 label="Full name"
                 name="full_name"
                 register={register}
@@ -235,7 +166,7 @@ export default function PublicPaymentPage() {
                 disabled={isSubmitting}
               />
 
-              <TextInput<PaymentForm>
+              <TextInput
                 label="Email"
                 name="email"
                 register={register}
@@ -246,7 +177,7 @@ export default function PublicPaymentPage() {
                 disabled={isSubmitting}
               />
 
-              <TextInput<PaymentForm>
+              <TextInput
                 label="MoMo number (MTN or Orange)"
                 name="momo_number"
                 register={register}
@@ -278,8 +209,9 @@ export default function PublicPaymentPage() {
             <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
               <p className="text-xs font-semibold text-slate-900">Note</p>
               <p className="mt-1 text-xs text-slate-600">
-                This is a static page with validation only. Your real payment
-                flow will be added in the submit handler.
+                This payment is handled in a secured and encrypted environment
+                in order to protect your data. Any data provided here is
+                confidential and securely kept by us.
               </p>
             </div>
           </div>

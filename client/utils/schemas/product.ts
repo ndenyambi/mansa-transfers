@@ -1,4 +1,5 @@
 import z from "zod";
+import { isMtnOrOrangeCameroon, normalizeCameroonPhone } from "@/utils";
 
 export const createProductSchema = z.object({
   title: z.string().min(2, "Title must be at least 2 characters.").max(80),
@@ -37,4 +38,22 @@ export const createProductSchema = z.object({
   ),
 });
 
+export const paymentSchema = z.object({
+  full_name: z
+    .string()
+    .min(2, "Full name must be at least 2 characters.")
+    .max(80)
+    .trim(),
+  email: z.string().email("Please enter a valid email address.").trim(),
+  momo_number: z
+    .string("The Momo number is required.")
+    .min(8, "Please enter a valid Momo number.")
+    .transform((v) => v.trim())
+    .refine((v) => {
+      const local = normalizeCameroonPhone(v);
+      return isMtnOrOrangeCameroon(local);
+    }, "The Momo number must be a valid Cameroon MTN or Orange number."),
+});
+
+export type PaymentForm = z.infer<typeof paymentSchema>;
 export type CreateProductForm = z.infer<typeof createProductSchema>;

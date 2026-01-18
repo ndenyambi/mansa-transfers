@@ -5,3 +5,4 @@ export { default as ProductPaymentScreen } from "./ProductPayment";
 
 // Skeletons
 export { default as DashboardSkeleton } from "./skeletons/Dasbhoard";
+export { default as PaymentPageSkeleton } from "./skeletons/Payment";

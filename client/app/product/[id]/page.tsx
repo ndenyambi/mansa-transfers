@@ -6,7 +6,8 @@ export const metadata: Metadata = {
   description: "Purchase a product of your choice",
 };
 
-const ProductPaymentPage = () => {
+const ProductPaymentPage = async () => {
+  await new Promise((r) => setTimeout(r, 2_500));
   return <ProductPaymentScreen />;
 };
 
