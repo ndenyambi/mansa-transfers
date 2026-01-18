@@ -1,5 +1,3 @@
-"use server";
-
 import type { Params, Payment, Product, SingleProduct, User } from "@/types";
 import { api } from "@/utils";
 import { notFound } from "next/navigation";

@@ -3,8 +3,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, Phone, User } from "lucide-react";
-import { Button, TextInput } from "@/components";
-import Image from "next/image";
+import { Button, ImageWithSkeleton, TextInput } from "@/components";
 import { useState } from "react";
 import {
   api,
@@ -75,7 +74,7 @@ export default function PublicPaymentPage({
           <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
             <div className="border-b border-slate-100 bg-slate-50">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <Image
+              <ImageWithSkeleton
                 width={2048}
                 height={2048}
                 src={getImage(image)}

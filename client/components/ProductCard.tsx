@@ -3,9 +3,9 @@
 import type { Product } from "@/types";
 import { ENV, formatCurrencyXaf, formatDate, getImage } from "@/utils";
 import { Check, Copy, Download, QrCode, X } from "lucide-react";
-import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
+import { ImageWithSkeleton } from "@/components";
 
 const ProductCard = ({
   created_at,
@@ -160,7 +160,7 @@ const ProductCard = ({
   return (
     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
       <div className="relative overflow-hidden rounded-t-2xl border-b border-slate-100 bg-slate-50">
-        <Image
+        <ImageWithSkeleton
           width={2048}
           height={2048}
           src={getImage(image)}
@@ -262,7 +262,7 @@ const ProductCard = ({
 
                   <div className="mt-4 flex items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 p-4">
                     {qrDataUrl ? (
-                      <Image
+                      <ImageWithSkeleton
                         width={2048}
                         height={2048}
                         src={qrDataUrl}

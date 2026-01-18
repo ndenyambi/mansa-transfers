@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, ImageUpload, Modal, TextInput } from "@/components";
-import type { CreateApiRes, CreateProductModalProps, Product } from "@/types";
+import type { CreateApiRes, CreateProductModalProps } from "@/types";
 import { api, CreateProductForm, createProductSchema } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";

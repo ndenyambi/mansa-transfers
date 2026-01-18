@@ -49,3 +49,15 @@ export interface ChartProps {
   title: string;
   data: { label: string; value: number }[];
 }
+
+export interface ImageWithSkeletonProps {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  className?: string;
+  skeletonClassName?: string;
+  priority?: boolean;
+  loading?: "eager" | "lazy";
+  onClick?: () => void;
+}

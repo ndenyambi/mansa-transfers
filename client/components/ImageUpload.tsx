@@ -2,8 +2,8 @@
 
 import type { ImageUploadProps } from "@/types";
 import { ImagePlus, Trash2 } from "lucide-react";
-import Image from "next/image";
 import { useEffect, useId, useMemo, useRef } from "react";
+import { ImageWithSkeleton } from "@/components";
 
 export default function ImageUpload({
   label,
@@ -75,7 +75,7 @@ export default function ImageUpload({
           <div className="flex items-start gap-4">
             <div className="relative h-24 w-24 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <Image
+              <ImageWithSkeleton
                 width={2048}
                 height={2048}
                 src={previewUrl}

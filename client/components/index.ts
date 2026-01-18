@@ -6,3 +6,4 @@ export { default as ProductCard } from "./ProductCard";
 export { default as CreateProductModal } from "./CreateProductModal";
 export { default as BarChart } from "./BarChart";
 export { default as PieChart } from "./PieChart";
+export { default as ImageWithSkeleton } from "./ImageWithSkeleton";
