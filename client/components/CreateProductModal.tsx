@@ -58,7 +58,7 @@ const CreateProductModal = ({
     <Modal
       isOpen={isModalOpen}
       title="Add a product"
-      description="Fill in the details below. You’ll plug your API call into the submit handler."
+      description="Fill in the details below to add a new payable product."
       onClose={handleCloseModal}
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

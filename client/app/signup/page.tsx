@@ -1,4 +1,4 @@
-import { SignupScreen } from "@/screens";
+import { SignUpScreen } from "@/screens";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 const SignupPage = () => {
-  return <SignupScreen />;
+  return <SignUpScreen />;
 };
 
 export default SignupPage;

@@ -1,6 +1,7 @@
-export { default as DashboardScreen } from "./dashboard";
-export { default as LoginScreeen } from "./login";
-export { default as SignupScreen } from "./signup";
+export { default as DashboardScreen } from "./Dashboard";
+export { default as LoginScreeen } from "./Login";
+export { default as SignUpScreen } from "./SignUp";
+export { default as ProductPaymentScreen } from "./ProductPayment";
 
 // Skeletons
-export { default as DashboardSkeleton } from "./skeletons/dasbhoard";
+export { default as DashboardSkeleton } from "./skeletons/Dasbhoard";

@@ -18,8 +18,7 @@ export const initialProducts: Product[] = [
   {
     id: "p1",
     title: "Leather Bracelet",
-    imageUrl:
-      "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?q=80&w=1935&auto=format&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716",
     description: "Minimal premium bracelet for daily wear.",
     price: 12990,
     quantity: 12,
@@ -28,8 +27,7 @@ export const initialProducts: Product[] = [
   {
     id: "p2",
     title: "Silver Ring",
-    imageUrl:
-      "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?q=80&w=1935&auto=format&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716",
     description: null,
     price: 8990,
     quantity: null,

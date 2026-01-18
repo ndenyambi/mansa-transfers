@@ -1,6 +1,7 @@
 import { Product } from "@/types";
 import { formatCurrencyXaf, formatDate } from "@/utils";
 import { Check, Copy } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 
 const ProductCard = ({
@@ -30,7 +31,9 @@ const ProductCard = ({
     <div className="rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
       <div className="relative overflow-hidden rounded-t-2xl border-b border-slate-100 bg-slate-50">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
+          width={2048}
+          height={2048}
           src={imageUrl}
           alt={title}
           className="h-44 w-full object-cover"
