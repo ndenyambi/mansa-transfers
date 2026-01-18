@@ -3,12 +3,22 @@
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TextInput, Button } from "@/components";
-import { api, normalizeCameroonPhone, SignUpForm, signUpSchema } from "@/utils";
+import {
+  api,
+  DEFAULT_AUTHED_REDIRECT,
+  normalizeCameroonPhone,
+  setToken,
+  SignUpForm,
+  signUpSchema,
+} from "@/utils";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import type { AuthUniqueField } from "@/types";
+import { AuthApiRes, type AuthUniqueField } from "@/types";
+import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 export default function SignUpScreen() {
+  const router = useRouter();
   const uniqueFields: AuthUniqueField[] = ["email", "phone"];
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -18,6 +28,7 @@ export default function SignUpScreen() {
     setError,
     clearErrors,
     control,
+    reset,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(signUpSchema),
@@ -31,17 +42,20 @@ export default function SignUpScreen() {
     // Make sure form only submits when email and phone are new
     if (uniqueFields.some((field) => hasUniqueError(field))) return;
 
+    // Everything is okay. Begin form submission
     setIsSubmitting(true);
     try {
-      const payload = {
+      const res = await api.post<AuthApiRes>("/auth/signup", {
         ...values,
         phone: normalizeCameroonPhone(values.phone),
-      };
+      });
 
-      await new Promise((r) => setTimeout(r, 5000));
-
-      console.log("Signup payload:", payload);
-    } finally {
+      reset();
+      toast.success(res.message);
+      await setToken(res.token);
+      router.push(DEFAULT_AUTHED_REDIRECT);
+    } catch (error) {
+      toast.error((error as Error)?.message);
       setIsSubmitting(false);
     }
   };

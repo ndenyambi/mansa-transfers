@@ -17,3 +17,8 @@ export type SetTokenOptions = {
 };
 
 export type AuthUniqueField = "email" | "phone";
+
+export interface AuthApiRes {
+  message: string;
+  token: string;
+}
