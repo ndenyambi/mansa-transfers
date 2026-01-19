@@ -27,11 +27,12 @@ export class UserService {
     private configService: ConfigService,
     private eventEmitter: EventEmitter2,
   ) {
+    const mansaSecret = this.configService.get<string>('MANSA_SECRET');
     this.api = axios.create({
       baseURL: this.configService.get('MANSA_BASE_URL'),
       headers: {
         'client-key': this.configService.get('MANSA_CLIENT'),
-        'client-secret': this.configService.get('MANSA_SECRET'),
+        'client-secret': mansaSecret?.replace('$$', '$'),
       },
     });
   }

@@ -1,7 +1,9 @@
 # ---------- deps ----------
 FROM node:20-bookworm-slim AS deps
 WORKDIR /app
-COPY package*.json ./
+
+# Install deps (incl. dev deps needed for build)
+COPY package.json package-lock.json ./
 RUN npm install
 
 # ---------- build ----------
@@ -10,17 +12,9 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
 COPY --from=deps /app/node_modules ./node_modules
-COPY package*.json ./
-COPY next.config.* ./
-COPY tsconfig*.json ./
-COPY public ./public
-COPY app ./app
-COPY components ./components
-COPY screens ./screens
-COPY utils ./utils
-COPY types ./types
-# If you have other folders (lib, hooks, etc), copy them too.
+COPY . .
 
+# Build Next
 RUN npm run build
 
 # ---------- runner ----------
@@ -29,10 +23,19 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
-COPY --from=deps /app/node_modules ./node_modules
-COPY --from=build /app/.next ./.next
-COPY --from=build /app/public ./public
-COPY package*.json ./
+# (Optional) improve security
+RUN useradd -m nextjs && mkdir -p /app && chown -R nextjs:nextjs /app
+
+# Copy the *entire* built project, including config files (next.config.ts),
+# so you have everything you said you want available at runtime.
+COPY --from=build /app ./
+
+# If you want to slim a bit but still keep config, you can uncomment:
+# RUN npm prune --omit=dev
 
 EXPOSE 3000
+
+USER nextjs
+
+# `next start` reads .next + next.config.* at runtime
 CMD ["npm", "run", "start"]

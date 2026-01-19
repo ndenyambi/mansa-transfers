@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   images: {
     dangerouslyAllowLocalIP: true,
     remotePatterns: [new URL("http://localhost:5000/public/**")],
+    unoptimized: true,
   },
   async redirects() {
     return [

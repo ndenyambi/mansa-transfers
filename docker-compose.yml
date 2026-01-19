@@ -26,9 +26,6 @@ services:
     env_file:
       - ./server/.env
     environment:
-      # IMPORTANT: inside Docker, DB host is the service name `postgres`
-      DATABASE_URL: postgresql://mansa_user:mansa123@postgres:5432/mansa-transfers?schema=public
-      APP_URL: http://localhost:5000
       NODE_ENV: production
     depends_on:
       postgres:
@@ -40,46 +37,38 @@ services:
     build:
       context: ./client
       dockerfile: Dockerfile
+
     container_name: mansa_client
     restart: unless-stopped
-    env_file:
-      - ./client/.env
     environment:
       # Server-side calls from Next server components/actions -> talk to backend via docker network
       API_BASE_URL: http://server:5000
-
-      # Client-side calls from the browser -> must use a public URL
-      NEXT_PUBLIC_API_BASE_URL: http://localhost:5000
-
-      NEXT_PUBLIC_FRONTEND_URL: http://localhost:3000
       NODE_ENV: production
+
     depends_on:
       - server
     ports:
       - "3000:3000"
 
   prisma-studio:
+    container_name: prisma-studio
     build:
       context: ./server
       dockerfile: Dockerfile
-    container_name: mansa_prisma_studio
-    restart: unless-stopped
     env_file:
       - ./server/.env
     environment:
-      DATABASE_URL: postgresql://mansa_user:mansa123@postgres:5432/mansa-transfers?schema=public
       NODE_ENV: production
+    command: >
+      sh -c "npx prisma generate &&
+            npx prisma studio --port 51212 --browser none"
+    ports:
+      - "51212:51212"
     depends_on:
       postgres:
         condition: service_healthy
-    command:
-      [
-        "sh",
-        "-lc",
-        "npx prisma generate && npx prisma studio --hostname 0.0.0.0 --port 51212 --browser none",
-      ]
-    ports:
-      - "51212:51212"
+
+    restart: unless-stopped
 
 volumes:
   mansa_pg_data:
