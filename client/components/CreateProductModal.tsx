@@ -14,6 +14,7 @@ const CreateProductModal = ({
   setProducts,
 }: CreateProductModalProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const {
     register,
@@ -28,10 +29,12 @@ const CreateProductModal = ({
   const handleCloseModal = () => {
     closeModal();
     reset();
+    setUploadProgress(0);
   };
 
   const onSubmit = async (data: CreateProductForm) => {
     setIsSubmitting(true);
+    setUploadProgress(0);
 
     try {
       // Prepare form data for submission
@@ -42,6 +45,12 @@ const CreateProductModal = ({
 
       const res = await api.post<CreateApiRes>("/product/create", formData, {
         headers: { "Content-Type": "multipart/form-data" },
+        onUploadProgress: (progressEvent) => {
+          const progress = progressEvent.total
+            ? Math.round((progressEvent.loaded * 100) / progressEvent.total)
+            : 0;
+          setUploadProgress(progress);
+        },
       });
 
       toast.success(res.message);
@@ -49,6 +58,7 @@ const CreateProductModal = ({
       handleCloseModal();
     } catch (error) {
       toast.error((error as Error)?.message);
+      setUploadProgress(0);
     } finally {
       setIsSubmitting(false);
     }
@@ -138,7 +148,11 @@ const CreateProductModal = ({
             className="sm:w-auto"
             isLoading={isSubmitting}
             disabled={isSubmitting}
-            loadingText="Saving product..."
+            loadingText={
+              uploadProgress > 0 && uploadProgress < 100
+                ? `Uploading ${uploadProgress}%...`
+                : "Saving product..."
+            }
           >
             Create product
           </Button>
