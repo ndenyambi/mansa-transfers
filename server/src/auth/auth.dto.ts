@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsDefined,
@@ -42,9 +43,16 @@ export class UniqueCheckDto {
   @IsOptional()
   email?: string;
 
+  // Hide this property from Swagger as it's only for validation
+  @ApiProperty({
+    type: 'boolean',
+    required: false,
+    description:
+      "Don't pass this field in the body. Also pass only either an email or phone, and not both.",
+  })
   @ValidateIf((o) => (!o.phone && !o.email) || (o.phone && o.email))
   @IsDefined({ message: 'Provide either an email or phone number' })
-  protected readonly combinedCheck: undefined;
+  protected readonly combinedCheck?: undefined;
 }
 
 export class LoginDto {

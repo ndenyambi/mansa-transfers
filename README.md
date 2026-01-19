@@ -126,6 +126,8 @@ This single command configures and starts the entire project:
 - Frontend: http://localhost:3000
 - Backend: http://localhost:5000
 - Prisma Studio: http://localhost:51212
+- Swagger API Documentation: http://localhost:5000/swagger
+- Swagger JSON: http://localhost:5000/swagger-json
 
 ## Email Configuration (Local Development)
 
@@ -194,6 +196,8 @@ The project is deployed on a VPS from Hostinger:
 - **Frontend:** https://mansa.ndetek.com/
 - **Backend:** https://api.mansa.ndetek.com/
 - **Prisma Studio:** https://studio.mansa.ndetek.com/
+- **Swagger API Documentation:** https://api.mansa.ndetek.com/swagger
+- **Swagger JSON:** https://api.mansa.ndetek.com/swagger-json
 
 **Production Note:** All emails are sent to actual user email addresses in production.
 
