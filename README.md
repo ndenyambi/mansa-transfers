@@ -4,8 +4,8 @@ A web platform for merchants to create payable products and share payment links 
 
 ## Project Overview
 
-**Company:** Mansa Transfer
-**Developed By:** Nfor Nde Nyambi
+- **Company:** Mansa Transfer
+- **Developed By:** [Nfor Nde Nyambi](https://nde.ndetek.com)
 
 Payment Link enables merchants to signup, create products, and share public payment links or QR codes with customers who wish to purchase products using mobile money services in Cameroon.
 
