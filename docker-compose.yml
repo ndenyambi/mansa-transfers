@@ -1,22 +1,4 @@
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: mansa_postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: mansa_user
-      POSTGRES_PASSWORD: mansa123
-      POSTGRES_DB: mansa-transfers
-    ports:
-      - "5432:5432"
-    volumes:
-      - mansa_pg_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U mansa_user -d mansa-transfers"]
-      interval: 5s
-      timeout: 5s
-      retries: 15
-
   server:
     build:
       context: ./server
@@ -49,26 +31,6 @@ services:
       - server
     ports:
       - "3000:3000"
-
-  prisma-studio:
-    container_name: prisma-studio
-    build:
-      context: ./server
-      dockerfile: Dockerfile
-    env_file:
-      - ./server/.env
-    environment:
-      NODE_ENV: production
-    command: >
-      sh -c "npx prisma generate &&
-            npx prisma studio --port 51212 --browser none"
-    ports:
-      - "51212:51212"
-    depends_on:
-      postgres:
-        condition: service_healthy
-
-    restart: unless-stopped
 
 volumes:
   mansa_pg_data:
