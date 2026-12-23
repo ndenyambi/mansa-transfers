@@ -1,206 +1,135 @@
 # Payment Link
 
-A web platform for merchants to create payable products and share payment links or QR codes with customers for purchases via Cameroon MTN or Orange Mobile Money.
-
-## Project Overview
+A web platform built for **Mansa Transfer** that lets merchants create payable products and share payment links or QR codes with customers, who then pay using Cameroon MTN or Orange Mobile Money.
 
 - **Company:** Mansa Transfer
-- **Developed By:** [Nfor Nde Nyambi](https://nde.ndetek.com)
+- **Developed by:** [Nfor Nde Nyambi](https://nde.ndetek.com)
 
-Payment Link enables merchants to signup, create products, and share public payment links or QR codes with customers who wish to purchase products using mobile money services in Cameroon.
+A merchant signs up, lists a product with a price and photo, and gets back a public link and QR code. Anyone who opens that link can pay with mobile money and gets an emailed PDF receipt — no account needed on the customer side.
 
 ## Project Structure
 
-This is a mono-repo containing Next.js, NestJS, and Docker configurations:
+A mono-repo with a Next.js client, a NestJS server, and Docker wiring to run both against Postgres:
 
 ```
-payment-link/
+mansa-transfers/
 ├── client/              # Next.js App Router
-├── server/              # NestJS
+├── server/              # NestJS + Prisma
 └── docker-compose.yml
 ```
 
-## Pages & Features
+## Architecture
 
-### A. Sign Up (`/signup`)
+```mermaid
+flowchart LR
+    Customer((Customer))
+    Merchant((Merchant))
 
-Create a merchant account by providing:
+    subgraph Docker["Docker network"]
+        Client["client\nNext.js App Router\n:3000"]
+        Server["server\nNestJS API\n:5000"]
+        DB[("PostgreSQL\nvia Prisma")]
+    end
 
-- First name
-- Last name
-- Email address
-- Phone number (MTN or Orange)
-- Password
+    MansaAPI["Mansa Transfer\nMobile Money API"]
+    Mail["SMTP\n(email receipts)"]
 
-Email and phone number must be unique with real-time validation.
+    Merchant -->|signup / login / manage products| Client
+    Customer -->|open payment link, pay| Client
+    Client -->|SSR data fetching| Server
+    Server --> DB
+    Server -->|charge via MTN/Orange MoMo| MansaAPI
+    Server -->|send PDF receipt| Mail
+```
 
-### B. Login (`/login`)
+Pages are server-rendered: data is fetched inside Next.js server components and passed down, so there's no client-side loading spinner on first paint — `loading.tsx` skeletons only kick in for subsequent navigation, and `error.tsx` boundaries handle failures per route.
 
-Sign in to an existing merchant account using:
+## Features
 
-- Email
-- Password
+### Sign up (`/signup`)
+First name, last name, email, phone (MTN or Orange), password — email and phone are validated for uniqueness in real time.
 
-### C. Dashboard (`/dashboard`)
+### Login (`/login`)
+Email + password.
 
-View and manage payable products with the following capabilities:
+### Dashboard (`/dashboard`)
+- List of products with image, price, quantity
+- "Show Link & QR Code" → modal with QR code, public link, copy button, download-as-PNG
+- "Add product" → title, price, image (required), description and quantity (optional — unlimited if left blank)
 
-- View all created products with details (image, price, quantity, etc.)
-- "Show Link & QR Code" button on each product opens a modal displaying:
-  - QR code
-  - Public payment link
-  - Copy link button
-  - Download as PNG option
-- "Add product" button opens a form to create new products with:
-  - Title (required)
-  - Price (required)
-  - Image upload (required)
-  - Description (optional)
-  - Quantity (optional - unlimited if not specified)
+### Product payment page (`/product/:id`)
+Public page reachable via the payment link. Shows product info and merchant contact details, collects the customer's name, email and mobile money number, and processes payment. On success: an invoice PDF is emailed to the customer, with a download button also shown on the page.
 
-### D. Product Payment Page (`/product/:id`)
-
-Public payment page accessed via payment link, displaying:
-
-- Product information (image, title, description, price)
-- Merchant contact details
-- Payment form requiring:
-  - Full name
-  - Email
-  - Mobile money number
-
-Upon successful payment:
-
-- Invoice sent to customer's email with PDF attachment
-- Download button available on page
-
-### E. Admin Page (`/admin`)
-
-Public page (no authentication required) showing:
-
-- System statistics (sales, products, payments)
-- Bar charts and pie charts for analytics
-
-**Note:** In production, this would require admin role access.
+### Admin page (`/admin`)
+Public stats dashboard (sales, products, payments) with bar/pie charts. Would be gated behind an admin role in a real production rollout — left open here for review purposes.
 
 ## Tech Stack
 
-### Frontend (`client/`)
+**Client** — Next.js (App Router), TypeScript, Tailwind CSS, Axios, React Hook Form + Zod.
 
-- Next.js App Router
-- Tailwind CSS
-- TypeScript
-- Axios for API calls
-- React Hook Form & Zod for form validations
+**Server** — NestJS, TypeScript, Prisma ORM, PostgreSQL. Data model (see `server/prisma/schema.prisma`): `User → Product → Payment`, with products keyed uniquely per merchant and payments linked to the product that generated them.
 
-### Backend (`server/`)
+## Running Locally
 
-- NestJS
-- TypeScript
-- Prisma ORM
-- PostgreSQL (Docker container)
-
-## Installation & Setup
-
-### Prerequisites
-
-- Docker installed and running on your machine
-
-### Clone the Repository
+**Prerequisite:** Docker.
 
 ```bash
-git clone git@github.com:xinodeprinz/mansa-transfers.git
-# or
-git clone https://github.com/xinodeprinz/mansa-transfers.git
-```
-
-### Run the Project
-
-```bash
+git clone git@github.com:ndenyambi/mansa-transfers.git
 cd mansa-transfers
 docker compose up -d
 ```
 
-This single command configures and starts the entire project:
+That one command builds and starts everything:
 
-- Frontend: http://localhost:3000
-- Backend: http://localhost:5000
-- Prisma Studio: http://localhost:51212
-- Swagger API Documentation: http://localhost:5000/swagger
-- Swagger JSON: http://localhost:5000/swagger-json
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:3000 |
+| Backend | http://localhost:5000 |
+| Prisma Studio | http://localhost:51212 |
+| Swagger docs | http://localhost:5000/swagger |
+| Swagger JSON | http://localhost:5000/swagger-json |
 
-## Email Configuration (Local Development)
+### Environment variables
 
-To view emails sent locally:
-
-1. Visit https://ethereal.email/login
-2. Login with credentials:
-   - **Email:** aida94@ethereal.email
-   - **Password:** 9D5D6NmvzcWpxrzPsx
-3. Navigate to the "messages" page
-
-### Custom Email Configuration
-
-Edit these environment variables in `server/.env`:
+`server/.env` (not committed — create your own):
 
 ```env
-MAIL_HOST="smtp.ethereal.email"
-MAIL_PORT=587
-MAIL_USER="aida94@ethereal.email"
-MAIL_PASSWORD="9D5D6NmvzcWpxrzPsx"
-MAIL_SENDER="aida94@ethereal.email"
+APP_URL=
+DATABASE_URL=                 # postgresql://user:pass@postgres:5432/mansa-transfers?schema=public
+JWT_SECRET=                   # any long random string
+MANSA_BASE_URL=               # Mansa Transfer mobile-money API base URL
+MANSA_CLIENT=                 # Mansa API client id
+MANSA_SECRET=                 # Mansa API secret
+MAIL_HOST=
+MAIL_PORT=
+MAIL_USER=
+MAIL_PASSWORD=
+MAIL_SENDER=
 ```
 
-**Note:** After editing, rebuild the project with Docker for changes to take effect.
+For local development, the project is wired to send mail through [Ethereal](https://ethereal.email) — a throwaway SMTP inbox for testing, not a real mailbox — so emails never leave your machine while developing. Point `MAIL_*` at your own Ethereal inbox (or a real SMTP provider) and rebuild the containers for changes to take effect.
 
-## Task Completion
+**Note on the Mansa API:** the sandbox credentials used during development don't trigger real mobile-money charges — they return success responses directly without touching MTN/Orange networks.
 
-### Required Tasks ✓
+## Design Decisions
 
-- Authentication & User Management
-- Product & Payment Link Creation
-- Public Payment Page (Client Side)
-- Payment Flow (Mobile Money)
-- Receipt Generation & Download
-
-### Bonus Tasks ✓
-
-- Email notification after successful payment
-- Admin dashboard metrics (total sales, number of payments)
-- QR code for payment links
-- Completed before due date
-- Docker setup
-
-## Assumptions
-
-The Mansa Payment API and credentials provided do not trigger live payments on mobile networks but directly provide success responses when required data is submitted.
-
-## Design Decisions & Improvements
-
-### Server-Side Rendering (SSR)
-
-Instead of using React Query and Zustand as suggested, this project leverages Next.js SSR capabilities by fetching data at the server level and passing it to page components. This approach:
-
-- Eliminates client-side loading states
-- Improves initial page load performance
-- Displays skeleton loaders (`loading.tsx`) during async data fetching
-
-### Error Handling
-
-Implemented comprehensive error handling using Next.js `error.tsx` convention.
+- **SSR over client-side state management.** Rather than React Query/Zustand, pages fetch data server-side and pass it down as props — fewer loading states, faster first paint, with `loading.tsx`/`error.tsx` handling the rest.
+- **Error handling** follows Next.js's own `error.tsx` route convention rather than a custom boundary.
 
 ## Deployment
 
-The project is deployed on a VPS from Hostinger:
+**Live deployment:** this project runs on a Hostinger VPS via Docker — frontend, backend, Prisma Studio and Swagger docs are all reachable there (see the site's live links from the portfolio for current URLs).
 
-- **Frontend:** https://mansa.ndetek.com/
-- **Backend:** https://api.mansa.ndetek.com/
-- **Prisma Studio:** https://studio.mansa.ndetek.com/
-- **Swagger API Documentation:** https://api.mansa.ndetek.com/swagger
-- **Swagger JSON:** https://api.mansa.ndetek.com/swagger-json
+### Deploying your own copy (Render / Railway free tier)
 
-**Production Note:** All emails are sent to actual user email addresses in production.
+Since this is a stateful app (Postgres + a NestJS API), it isn't a fit for a static host — but either Render or Railway's free tier can run the whole stack from the existing `docker-compose.yml` with a few adjustments:
+
+1. **Database:** provision a free Postgres instance (Render's free Postgres or Railway's Postgres plugin) and copy its connection string into `DATABASE_URL`.
+2. **Server:** deploy `server/` as a Docker-based web service, pointing at its `Dockerfile`. Set the env vars listed above in the host's dashboard — never commit them.
+3. **Client:** deploy `client/` as a second Docker-based web service, with `API_BASE_URL` pointing at the server's public URL instead of the internal Docker hostname used locally.
+4. **Migrations:** run `npx prisma migrate deploy` against the hosted database as a one-off release step.
+5. Free tiers on both platforms spin down idle services and expire free databases after a period — fine for a demo, not for production traffic.
 
 ## License
 
-Developed for Mansa Transfer by [Nfor Nde Nyambi - Senior Software Engineer](https://nde.ndetek.com)
+Developed for Mansa Transfer by [Nfor Nde Nyambi — Senior Software Engineer](https://nde.ndetek.com)
